@@ -1,0 +1,14 @@
+{
+  "name": "code_current",
+  "description": "Parameters found in src/main.py before the GitHub-oriented revision.",
+  "estimation_window": 504,
+  "n_scenarios": 3000,
+  "scenario_horizon_days": 21,
+  "t_copula_nu": 4,
+  "cvar_alpha": 0.95,
+  "lambda_l2": 0.001,
+  "weight_cap": 0.35,
+  "bond_group_cap": null,
+  "turnover_cap": 0.3,
+  "random_seed": 42
+}

@@ -1,0 +1,3 @@
+experiment,name,description,estimation_window,n_scenarios,scenario_horizon_days,t_copula_nu,cvar_alpha,lambda_l2,weight_cap,bond_group_cap,turnover_cap,random_seed
+code_current,code_current,Parameters found in src/main.py before the GitHub-oriented revision.,504,3000,21,4,0.95,0.001,0.35,,0.3,42
+ppt_legacy,ppt_legacy,Parameters stated in the May 2026 presentation.,504,2000,21,6,0.95,0.001,0.25,0.45,0.3,42

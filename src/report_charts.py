@@ -9,7 +9,9 @@ from matplotlib.colors import ListedColormap
 from metrics import drawdown_series
 
 
-def save_performance_charts(strategy_returns: pd.DataFrame, charts_dir: Path, strategies: list[str] | None = None) -> None:
+def save_performance_charts(
+    strategy_returns: pd.DataFrame, charts_dir: Path, strategies: list[str] | None = None
+) -> None:
     charts_dir.mkdir(parents=True, exist_ok=True)
     if strategies is not None:
         strategy_returns = strategy_returns[strategies]
@@ -51,7 +53,9 @@ def save_rolling_weights(weights: pd.DataFrame, charts_dir: Path, filename: str,
 
 
 def save_t_copula_weights(weights: pd.DataFrame, charts_dir: Path) -> None:
-    save_rolling_weights(weights, charts_dir, "t_copula_cvar_rolling_weights.png", "t-Copula CVaR Rolling Weights")
+    save_rolling_weights(
+        weights, charts_dir, "t_copula_cvar_rolling_weights.png", "t-Copula CVaR Rolling Weights"
+    )
 
 
 def save_regime_timeline(regime_table: pd.DataFrame, charts_dir: Path) -> None:
@@ -91,8 +95,12 @@ def save_vix_regime_overlay(regime_table: pd.DataFrame, charts_dir: Path) -> Non
     plt.plot(regime_table.index, regime_table["VIX"], color="black", linewidth=1.2, label="VIX")
     stress = regime_table["Regime"] == "Stress"
     caution = regime_table["Regime"] == "Caution"
-    plt.fill_between(regime_table.index, 0, regime_table["VIX"].max() * 1.05, where=caution, color="#F2A541", alpha=0.18)
-    plt.fill_between(regime_table.index, 0, regime_table["VIX"].max() * 1.05, where=stress, color="#C44E52", alpha=0.20)
+    plt.fill_between(
+        regime_table.index, 0, regime_table["VIX"].max() * 1.05, where=caution, color="#F2A541", alpha=0.18
+    )
+    plt.fill_between(
+        regime_table.index, 0, regime_table["VIX"].max() * 1.05, where=stress, color="#C44E52", alpha=0.20
+    )
     plt.axhline(25, color="gray", linestyle="--", linewidth=1, label="VIX 25")
     plt.title("VIX with Regime Overlay")
     plt.ylabel("VIX")
@@ -131,11 +139,19 @@ def save_regime_appendix_charts(
 
     fig, axes = plt.subplots(2, 1, figsize=(9, 5), sharex=True)
     code_series = rebalance_regimes["monthly_regime"].map({"Normal": 0, "Caution": 1, "Stress": 2})
-    axes[0].scatter(rebalance_regimes.index, code_series, c=code_series, cmap=ListedColormap(["#4C78A8", "#F2A541", "#C44E52"]), s=22)
+    axes[0].scatter(
+        rebalance_regimes.index,
+        code_series,
+        c=code_series,
+        cmap=ListedColormap(["#4C78A8", "#F2A541", "#C44E52"]),
+        s=22,
+    )
     axes[0].set_yticks([0, 1, 2], ["Normal", "Caution", "Stress"])
     axes[0].set_title("Monthly Regime Used by Overlay")
     if "CASH" in regime_weights.columns:
-        axes[1].step(regime_weights.index, regime_weights["CASH"], where="post", color="#333333", linewidth=1.5)
+        axes[1].step(
+            regime_weights.index, regime_weights["CASH"], where="post", color="#333333", linewidth=1.5
+        )
     axes[1].set_ylim(0, max(0.35, regime_weights.get("CASH", pd.Series([0])).max() + 0.05))
     axes[1].set_title("Cash Overlay")
     axes[1].set_ylabel("Cash weight")

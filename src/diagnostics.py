@@ -67,13 +67,15 @@ def save_spy_cocrash_bar_chart(lower_tail: pd.DataFrame, charts_dir: Path) -> No
     ]
 
     plt.figure(figsize=(9, 5.2))
-    bars = plt.barh(values.index, values * 100.0, color=colors[: len(values)], edgecolor="#5A3A1B", linewidth=0.8)
+    bars = plt.barh(
+        values.index, values * 100.0, color=colors[: len(values)], edgecolor="#5A3A1B", linewidth=0.8
+    )
     plt.title("Conditional Co-Crash Probability Relative to SPY", fontweight="bold")
     plt.xlabel("Probability that asset is also in its worst 5% days")
     plt.xlim(0, max(75, values.max() * 115))
     plt.grid(axis="x", linestyle="--", alpha=0.35, color="#9A7A4C")
     plt.gca().set_axisbelow(True)
-    for bar, value in zip(bars, values):
+    for bar, value in zip(bars, values, strict=True):
         plt.text(
             bar.get_width() + 1.0,
             bar.get_y() + bar.get_height() / 2,
@@ -135,7 +137,11 @@ def generate_diagnostics(log_returns: pd.DataFrame, tables_dir: Path, charts_dir
     )
     normal_tail.to_csv(tables_dir / "t_copula_tail_dependence_nu6.csv")
     stressed_tail.to_csv(tables_dir / "stressed_t_copula_tail_dependence_nu4.csv")
-    save_heatmap(normal_tail, "t-Copula Lower-Tail Dependence (nu=6)", charts_dir / "t_copula_tail_dependence_heatmap.png")
+    save_heatmap(
+        normal_tail,
+        "t-Copula Lower-Tail Dependence (nu=6)",
+        charts_dir / "t_copula_tail_dependence_heatmap.png",
+    )
     save_heatmap(
         stressed_tail,
         "Stressed t-Copula Lower-Tail Dependence (nu=4)",

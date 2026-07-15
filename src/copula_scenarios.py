@@ -31,7 +31,9 @@ def kendall_to_copula_corr(train_returns: pd.DataFrame) -> tuple[np.ndarray, pd.
     return rho, tau
 
 
-def stressed_correlation(base_corr: np.ndarray, target_offdiag: float = 0.5, shrink: float = 0.35) -> np.ndarray:
+def stressed_correlation(
+    base_corr: np.ndarray, target_offdiag: float = 0.5, shrink: float = 0.35
+) -> np.ndarray:
     """Create an explainable stress correlation using only the current rolling window."""
     stressed = np.array(base_corr, dtype=float, copy=True)
     n_assets = stressed.shape[0]
@@ -50,7 +52,9 @@ def stressed_correlation(base_corr: np.ndarray, target_offdiag: float = 0.5, shr
     return nearest_psd_correlation(stressed)
 
 
-def blend_high_correlation(base_corr: np.ndarray, stress_gamma: float, target_offdiag: float = 0.5) -> np.ndarray:
+def blend_high_correlation(
+    base_corr: np.ndarray, stress_gamma: float, target_offdiag: float = 0.5
+) -> np.ndarray:
     target = np.full_like(base_corr, target_offdiag, dtype=float)
     np.fill_diagonal(target, 1.0)
     blended = (1.0 - stress_gamma) * np.asarray(base_corr, dtype=float) + stress_gamma * target

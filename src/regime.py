@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import pandas as pd
 
-
 REGIME_TO_CODE = {"Normal": 0, "Caution": 1, "Stress": 2}
 
 
-def compute_regime_table(prices: pd.DataFrame, vix: pd.Series, model: str = "ma200_persistence") -> pd.DataFrame:
+def compute_regime_table(
+    prices: pd.DataFrame, vix: pd.Series, model: str = "ma200_persistence"
+) -> pd.DataFrame:
     """Simple ex-ante regime detector using only current and past observations."""
     aligned_vix = vix.reindex(prices.index).ffill()
     returns = prices.pct_change(fill_method=None)
@@ -20,10 +21,11 @@ def compute_regime_table(prices: pd.DataFrame, vix: pd.Series, model: str = "ma2
         table["spy_21d_selloff_signal"] = prices["SPY"].pct_change(21, fill_method=None) < -0.03
         table["spy_63d_down_signal"] = prices["SPY"].pct_change(63, fill_method=None) < 0.0
         table["tlt_63d_down_signal"] = prices["TLT"].pct_change(63, fill_method=None) < 0.0
-        table["spy_tlt_positive_corr_signal"] = returns["SPY"].rolling(60, min_periods=60).corr(returns["TLT"]) > 0.0
-        table["stock_bond_pain_signal"] = (
-            (prices["SPY"].pct_change(21, fill_method=None) < 0.0)
-            & (prices["TLT"].pct_change(21, fill_method=None) < 0.0)
+        table["spy_tlt_positive_corr_signal"] = (
+            returns["SPY"].rolling(60, min_periods=60).corr(returns["TLT"]) > 0.0
+        )
+        table["stock_bond_pain_signal"] = (prices["SPY"].pct_change(21, fill_method=None) < 0.0) & (
+            prices["TLT"].pct_change(21, fill_method=None) < 0.0
         )
         signal_cols = [
             "vix_level_signal",
@@ -39,9 +41,10 @@ def compute_regime_table(prices: pd.DataFrame, vix: pd.Series, model: str = "ma2
         table["Regime"] = "Normal"
         table.loc[table["RiskScore"].between(2, 3), "Regime"] = "Caution"
         table.loc[table["RiskScore"] >= 4, "Regime"] = "Stress"
-        hard_stress = (
-            (table["vix_level_signal"] & table["spy_21d_selloff_signal"])
-            | (table["spy_63d_down_signal"] & table["tlt_63d_down_signal"] & table["spy_tlt_positive_corr_signal"])
+        hard_stress = (table["vix_level_signal"] & table["spy_21d_selloff_signal"]) | (
+            table["spy_63d_down_signal"]
+            & table["tlt_63d_down_signal"]
+            & table["spy_tlt_positive_corr_signal"]
         )
         table.loc[hard_stress, "Regime"] = "Stress"
     elif model == "ma200_persistence":
@@ -66,7 +69,9 @@ def compute_regime_table(prices: pd.DataFrame, vix: pd.Series, model: str = "ma2
     return table
 
 
-def monthly_regime_from_persistence(regime_table: pd.DataFrame, rebalance_date: pd.Timestamp, lookback: int = 10) -> dict:
+def monthly_regime_from_persistence(
+    regime_table: pd.DataFrame, rebalance_date: pd.Timestamp, lookback: int = 10
+) -> dict:
     """Convert daily regimes into one rebalance regime using a short persistence filter."""
     recent = regime_table.loc[:rebalance_date].tail(lookback)
     stress_days = int((recent["Regime"] == "Stress").sum())

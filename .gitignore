@@ -4,6 +4,7 @@
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+*.pptx.inspect.ndjson
 
 # Local environments and secrets
 .env
@@ -19,3 +20,5 @@ YUE_YI_21243605.pdf
 .DS_Store
 Thumbs.db
 
+# Full secondary experiment artifacts stay local; compact comparisons are tracked.
+outputs/experiments/

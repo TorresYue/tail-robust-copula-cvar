@@ -39,6 +39,17 @@ def inverse_volatility(train_returns: pd.DataFrame, cap: float = 0.35) -> np.nda
 
 
 def minimum_variance_lw(train_returns: pd.DataFrame, cap: float = 0.35) -> np.ndarray:
+    return minimum_variance_lw_constrained(train_returns, cap=cap)
+
+
+def minimum_variance_lw_constrained(
+    train_returns: pd.DataFrame,
+    cap: float = 0.35,
+    group_caps: list[tuple[list[int], float]] | None = None,
+    turnover_cap: float | None = None,
+    previous_weights: np.ndarray | None = None,
+) -> np.ndarray:
+    """Long-only minimum variance with the same practical constraints as CVaR."""
     n_assets = train_returns.shape[1]
     cov = LedoitWolf().fit(train_returns.to_numpy()).covariance_
 
@@ -46,15 +57,27 @@ def minimum_variance_lw(train_returns: pd.DataFrame, cap: float = 0.35) -> np.nd
         return float(w @ cov @ w)
 
     constraints = [{"type": "eq", "fun": lambda w: np.sum(w) - 1.0}]
+    for indices, group_cap in group_caps or []:
+        constraints.append({"type": "ineq", "fun": lambda w, idx=indices, c=group_cap: c - np.sum(w[idx])})
+    if previous_weights is not None and turnover_cap is not None:
+        constraints.append(
+            {
+                "type": "ineq",
+                "fun": lambda w: turnover_cap - 0.5 * np.sum(np.abs(w - previous_weights)),
+            }
+        )
     bounds = [(0.0, cap)] * n_assets
+    start = previous_weights.copy() if previous_weights is not None else equal_weight(n_assets)
     result = minimize(
         objective,
-        equal_weight(n_assets),
+        start,
         method="SLSQP",
         bounds=bounds,
         constraints=constraints,
         options={"maxiter": 500, "ftol": 1e-12, "disp": False},
     )
     if not result.success:
+        if previous_weights is not None:
+            return previous_weights.copy()
         return equal_weight(n_assets)
     return cap_and_renormalize(result.x, cap=cap)

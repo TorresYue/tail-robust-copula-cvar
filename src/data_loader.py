@@ -6,7 +6,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-
 ASSETS = ["SPY", "EFA", "EEM", "TLT", "LQD", "GLD", "VNQ", "DBC"]
 
 
@@ -48,7 +47,9 @@ def load_vix_close(csv_path: Path) -> pd.Series:
     return pd.to_numeric(vix.set_index("Date").sort_index()["VIX"], errors="coerce").dropna()
 
 
-def prepare_market_data(csv_path: Path, assets: list[str] | None = None, vix_path: Path | None = None) -> MarketData:
+def prepare_market_data(
+    csv_path: Path, assets: list[str] | None = None, vix_path: Path | None = None
+) -> MarketData:
     assets = assets or ASSETS
     prices = load_adjusted_close(csv_path, assets)
 

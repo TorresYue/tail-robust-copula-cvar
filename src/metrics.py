@@ -3,7 +3,6 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-
 TRADING_DAYS = 252
 
 
@@ -23,6 +22,7 @@ def historical_cvar(returns: pd.Series, alpha: float = 0.95) -> float:
 def performance_metrics(
     strategy_returns: pd.DataFrame,
     weights: dict[str, pd.DataFrame] | None = None,
+    realized_turnover: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     rows = []
     for name, ret in strategy_returns.items():
@@ -35,9 +35,13 @@ def performance_metrics(
         sortino = ann_return / sortino_den if sortino_den > 0 else np.nan
         avg_turnover = np.nan
         eff_holdings = np.nan
-        if weights and name in weights and not weights[name].empty:
+        if realized_turnover is not None and name in realized_turnover:
+            avg_turnover = realized_turnover[name].dropna().mean()
+        elif weights and name in weights and not weights[name].empty:
             w = weights[name]
             avg_turnover = 0.5 * w.diff().abs().sum(axis=1).dropna().mean()
+        if weights and name in weights and not weights[name].empty:
+            w = weights[name]
             eff_holdings = (1.0 / (w.pow(2).sum(axis=1))).mean()
         rows.append(
             {
