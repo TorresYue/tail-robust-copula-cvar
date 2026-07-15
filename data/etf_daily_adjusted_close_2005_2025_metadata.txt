@@ -1,0 +1,32 @@
+{
+  "tickers": [
+    "SPY",
+    "EFA",
+    "EEM",
+    "TLT",
+    "LQD",
+    "GLD",
+    "VNQ",
+    "DBC"
+  ],
+  "start": "2005-01-01",
+  "end_exclusive": "2026-01-01",
+  "interval": "1d",
+  "saved_field": "adjusted close",
+  "primary_method": "yfinance.download(auto_adjust=True), Close column",
+  "actual_method": "Yahoo chart API adjclose fallback after yfinance returned empty data",
+  "yfinance_version": "1.2.0",
+  "rows": 5283,
+  "first_date": "2005-01-03",
+  "last_date": "2025-12-31",
+  "missing_by_ticker": {
+    "SPY": 0,
+    "EFA": 0,
+    "EEM": 0,
+    "TLT": 0,
+    "LQD": 0,
+    "GLD": 0,
+    "VNQ": 0,
+    "DBC": 275
+  }
+}

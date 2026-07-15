@@ -1,0 +1,11 @@
+{
+  "ticker": "^VIX",
+  "start": "2005-01-01",
+  "end_exclusive": "2026-01-01",
+  "saved_field": "Close",
+  "actual_method": "Yahoo chart API close fallback after yfinance returned empty data",
+  "yfinance_version": "1.2.0",
+  "rows": 5283,
+  "first_date": "2005-01-03",
+  "last_date": "2025-12-31"
+}

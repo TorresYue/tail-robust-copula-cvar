@@ -1,0 +1,21 @@
+# Local IDE and Python caches
+.idea/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Local environments and secrets
+.env
+.venv/
+venv/
+
+# Course-only and copyrighted reference material
+Copula Reference/
+5009 scripts.docx
+YUE_YI_21243605.pdf
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+
